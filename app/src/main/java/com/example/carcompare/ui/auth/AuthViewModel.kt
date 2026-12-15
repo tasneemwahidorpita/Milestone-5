@@ -21,7 +21,7 @@ data class AuthUiState(
     val email: String = "tanvir.ahmed@example.com",
     val phonePrefix: String = "+880",
     val phoneNumber: String = "1712 345678",
-    val password: String = "password123",
+    val password: String = "**",
     val isPasswordVisible: Boolean = false,
     val selectedInterests: Set<String> = setOf("Reconditioned"),
     val isLoading: Boolean = false,
@@ -77,13 +77,13 @@ class AuthViewModel : ViewModel() {
     fun submitEmailPasswordAuth() {
         val state = _uiState.value
         if (state.isAdminLoginMode) {
-            if (state.fullName.trim().equals("Orpita", ignoreCase = true) && state.password == "4504") {
+            if (state.fullName.trim().equals("Orpita", ignoreCase = true) && state.password == "****") {
                 _uiState.update {
                     it.copy(
                         userSession = UserSession(
-                            id = "admin_orpita",
-                            fullName = "Orpita",
-                            email = "orpita@admin.local",
+                            id = "**",
+                            fullName = "***",
+                            email = "***",
                             authType = AuthType.EMAIL_PASSWORD,
                             isAuthenticated = true,
                             isAdmin = true

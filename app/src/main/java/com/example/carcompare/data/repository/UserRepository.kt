@@ -19,9 +19,9 @@ object UserRepository {
         return "usr_$token"
     }
 
-    private const val DB_URL = "jdbc:postgresql://ep-quiet-truth-bi1te9pg-pooler.c-5.ap-southeast-1.aws.neon.tech/neondb"
-    private const val DB_USER = "neondb_owner"
-    private const val DB_PASS = "npg_PnHqXZuai87h"
+    private const val DB_URL = "******"
+    private const val DB_USER = "*****"
+    private const val DB_PASS = "****"
 
     suspend fun registerOrAuthenticateUser(
         fullName: String,
