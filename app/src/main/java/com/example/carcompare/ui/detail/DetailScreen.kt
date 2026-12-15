@@ -18,13 +18,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.carcompare.R
 import com.example.carcompare.data.repository.CarRepository
+import com.example.carcompare.data.repository.CarReferenceLinks
+import com.example.carcompare.data.repository.PriceAlertRepository
 import com.example.carcompare.ui.theme.*
 import java.util.Locale
 
@@ -32,14 +37,24 @@ import java.util.Locale
 fun DetailScreen(
     carId: Int,
     onBackClick: () -> Unit,
-    onNavigateToCompareWith: (Int, Int) -> Unit
+    onNavigateToCompareWith: (Int, Int) -> Unit,
+    onNavigateToDeals: (Int) -> Unit
 ) {
     val car = CarRepository.getCarById(carId) ?: CarRepository.sampleCars[0]
+    PriceAlertRepository.initialize(LocalContext.current)
+    val priceRevision by PriceAlertRepository.revision.collectAsState()
+    val currentLowestPrice = remember(car.id, priceRevision) {
+        PriceAlertRepository.lowestPrice(car.id, car.lowestShowroomPriceBdt)
+    }
     val rivalCar = CarRepository.getRivalCarFor(carId)
+    val uriHandler = LocalUriHandler.current
+    val isBrandNew = car.condition.equals("BRAND NEW", ignoreCase = true)
+    val referenceTabLabel = if (isBrandNew) "Website Link" else "Auction Sheet"
+    val referenceLinks = CarReferenceLinks.byCarId[car.id].orEmpty()
 
     val scrollState = rememberScrollState()
     var selectedPhotoTab by remember { mutableStateOf("Exterior") }
-    var isComparedByHeader by remember { mutableStateOf(true) }
+    var showReferenceLinks by remember { mutableStateOf(false) }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -50,7 +65,7 @@ fun DetailScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(scrollState)
-                    .padding(bottom = 90.dp)
+                    .padding(bottom = 16.dp)
             ) {
                 // Top Header Navigation
                 Row(
@@ -98,27 +113,12 @@ fun DetailScreen(
                             modifier = Modifier.size(20.dp)
                         )
 
-                        Surface(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { isComparedByHeader = !isComparedByHeader },
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (isComparedByHeader) BlueAccent else DarkHeader
-                        ) {
-                            Text(
-                                text = if (isComparedByHeader) "✓ Compared" else "+ Compare",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
-                        }
                     }
                 }
 
                 HorizontalDivider(color = BorderGray, thickness = 1.dp)
 
-                // Hero Photo Gallery Viewport with REAL CAR PHOTO
+                // Hero Photo Gallery Viewport with GUARANTEED EXTERIOR, INTERIOR, REAR TAB SWITCHING
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -133,20 +133,82 @@ fun DetailScreen(
                             .background(Color(0xFFF3F4F6)),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (car.drawableResId != 0) {
-                            Image(
-                                painter = painterResource(id = car.drawableResId),
-                                contentDescription = car.modelName,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Default.DirectionsCar,
-                                contentDescription = "Car Photo",
-                                tint = TextGray,
-                                modifier = Modifier.size(64.dp)
-                            )
+                        when (selectedPhotoTab) {
+                            "Interior" -> {
+                                if (car.interiorImageUrl.isNotEmpty()) {
+                                    AsyncImage(
+                                        model = car.interiorImageUrl,
+                                        contentDescription = "${car.modelName} Interior",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize(),
+                                        error = painterResource(id = if (car.drawableResId != 0) car.drawableResId else R.drawable.img_corolla_cross)
+                                    )
+                                } else if (car.interiorDrawableResId != 0) {
+                                    Image(
+                                        painter = painterResource(id = car.interiorDrawableResId),
+                                        contentDescription = "${car.modelName} Interior",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                } else {
+                                    Image(
+                                        painter = painterResource(id = if (car.drawableResId != 0) car.drawableResId else R.drawable.img_corolla_cross),
+                                        contentDescription = "${car.modelName} Interior",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
+                            }
+                            "Rear" -> {
+                                if (car.rearImageUrl.isNotEmpty()) {
+                                    AsyncImage(
+                                        model = car.rearImageUrl,
+                                        contentDescription = "${car.modelName} Rear",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize(),
+                                        error = painterResource(id = if (car.drawableResId != 0) car.drawableResId else R.drawable.img_corolla_cross)
+                                    )
+                                } else if (car.rearDrawableResId != 0) {
+                                    Image(
+                                        painter = painterResource(id = car.rearDrawableResId),
+                                        contentDescription = "${car.modelName} Rear",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                } else {
+                                    Image(
+                                        painter = painterResource(id = if (car.drawableResId != 0) car.drawableResId else R.drawable.img_corolla_cross),
+                                        contentDescription = "${car.modelName} Rear",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
+                            }
+                            else -> {
+                                if (car.imageUrl.isNotEmpty()) {
+                                    AsyncImage(
+                                        model = car.imageUrl,
+                                        contentDescription = "${car.modelName} Exterior",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize(),
+                                        error = painterResource(id = if (car.drawableResId != 0) car.drawableResId else R.drawable.img_corolla_cross)
+                                    )
+                                } else if (car.drawableResId != 0) {
+                                    Image(
+                                        painter = painterResource(id = car.drawableResId),
+                                        contentDescription = "${car.modelName} Exterior",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Default.DirectionsCar,
+                                        contentDescription = "Car Photo",
+                                        tint = TextGray,
+                                        modifier = Modifier.size(64.dp)
+                                    )
+                                }
+                            }
                         }
 
                         // 360 View Badge
@@ -169,8 +231,8 @@ fun DetailScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    // Photo Gallery Category Tabs (Exterior, Interior, Rear, Auction Sheet)
-                    val photoTabs = listOf("Exterior", "Interior", "Rear", "Auction Sheet")
+                    // Photo Gallery Category Tabs (Exterior, Interior, Rear, Auction Sheet / Website Link)
+                    val photoTabs = listOf("Exterior", "Interior", "Rear", referenceTabLabel)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceAround
@@ -184,7 +246,10 @@ fun DetailScreen(
                                 color = if (isSelected) BlueAccent else TextGray,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(4.dp))
-                                    .clickable { selectedPhotoTab = tab }
+                                    .clickable {
+                                        selectedPhotoTab = tab
+                                        if (tab == referenceTabLabel) showReferenceLinks = true
+                                    }
                                     .padding(vertical = 4.dp, horizontal = 8.dp)
                             )
                         }
@@ -234,7 +299,7 @@ fun DetailScreen(
 
                         Text(text = "Current Market Range (BD)", fontSize = 12.sp, color = TextGray)
                         Text(
-                            text = "৳${String.format(Locale.US, "%.1f", car.lowestShowroomPriceBdt / 100000.0)}L – ৳${String.format(Locale.US, "%.1f", (car.lowestShowroomPriceBdt + 350000.0) / 100000.0)}L",
+                            text = "৳${String.format(Locale.US, "%.1f", currentLowestPrice / 100000.0)}L – ৳${String.format(Locale.US, "%.1f", (currentLowestPrice + 350000.0) / 100000.0)}L",
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
                             color = DarkHeader
@@ -242,9 +307,8 @@ fun DetailScreen(
 
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        // Compare Showroom Prices Button (Kept, No-op click)
                         Button(
-                            onClick = { /* No-op as requested */ },
+                            onClick = { onNavigateToDeals(car.id) },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(48.dp),
@@ -252,7 +316,7 @@ fun DetailScreen(
                             colors = ButtonDefaults.buttonColors(containerColor = BlueAccent)
                         ) {
                             Text(
-                                text = "Compare ${car.dealerCount} Showroom Prices →",
+                                text = "Compare Showroom Prices →",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
@@ -392,58 +456,85 @@ fun DetailScreen(
                     SpecSnapshotCard("Mileage (WLTC)", if (car.mileageKmpl > 0) "${car.mileageKmpl} km/L" else "420 km EV", modifier = Modifier.weight(1f))
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                // BLUE LINE DIVIDER UNDER SNAPSHOT CARDS
+                HorizontalDivider(
+                    color = BlueAccent,
+                    thickness = 3.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                )
 
-                // Single Car Active Features Chart (NO NULL DATA CLUTTER)
+                // FULL 20-ITEM SPECIFICATIONS & FEATURES CHART TABLE (BLACK BORDER, 2 EQUAL COLUMNS, ROW DIVIDERS, NO HORIZONTAL SCROLL)
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = Color.White,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, BorderGray)
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.Black)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = "FEATURES & EQUIPMENT (ACTIVE)",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = DarkHeader,
-                            letterSpacing = 0.5.sp
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        // Header Bar of Chart
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(DarkHeader)
+                                .padding(horizontal = 14.dp, vertical = 10.dp)
+                        ) {
+                            Text(
+                                text = "FULL SPECIFICATIONS & FEATURES CHART",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                letterSpacing = 0.5.sp
+                            )
+                        }
 
-                        car.features.forEach { (featName, featValue) ->
+                        // Render all feature rows with solid black row dividers
+                        car.features.entries.forEachIndexed { index, (featKey, featValue) ->
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 6.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                    .padding(horizontal = 14.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(text = "✅ ", fontSize = 13.sp)
-                                    Text(
-                                        text = featName,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        color = DarkHeader
-                                    )
-                                }
+                                // Left Column: Feature Name (~45% width)
+                                Text(
+                                    text = featKey,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = DarkHeader,
+                                    modifier = Modifier.weight(0.45f)
+                                )
+
+                                Spacer(modifier = Modifier.width(8.dp))
+
+                                // Right Column: Value / Availability (~55% width)
                                 Surface(
                                     shape = RoundedCornerShape(4.dp),
-                                    color = Color(0xFFF3F4F6)
+                                    color = if (featValue.contains("Standard") || featValue.contains("Yes") || featValue.contains("Lakh") || featValue.contains("cc") || featValue.contains("km")) Color(0xFFF3F4F6) else Color(0xFFFEF2F2)
                                 ) {
                                     Text(
                                         text = featValue,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = TextGray,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                        color = if (
+                                            featValue.trim().startsWith("Not Available", ignoreCase = true) ||
+                                            featValue.trim().startsWith("N/A", ignoreCase = true) ||
+                                            featValue.trim().startsWith("Unavailable", ignoreCase = true)
+                                        ) Color(0xFFDC2626) else DarkHeader,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
-                            HorizontalDivider(color = Color(0xFFF3F4F6), thickness = 1.dp)
+
+                            // Black row divider line
+                            if (index < car.features.size - 1) {
+                                HorizontalDivider(color = Color.Black.copy(alpha = 0.25f), thickness = 1.dp)
+                            }
                         }
                     }
                 }
@@ -482,69 +573,52 @@ fun DetailScreen(
                 }
             }
 
-            // DYNAMIC BOTTOM COMPARE DOCK TRAY (DYNAMIC FOR ACTIVE CAR + ITS TRUE RIVAL!)
-            Surface(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                shape = RoundedCornerShape(28.dp),
-                color = DarkHeader,
-                shadowElevation = 10.dp
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
-                        .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
+            if (showReferenceLinks) {
+                AlertDialog(
+                    onDismissRequest = { showReferenceLinks = false },
+                    title = {
                         Text(
-                            text = "👥 Compare Dock (2 Cars Selected)",
-                            fontSize = 11.sp,
+                            text = if (isBrandNew) "Official Website" else "Auction Sheet & History Links",
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = DarkHeader
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(
-                                text = "✓ ${car.modelName}",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = BlueAccent,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = "• ✓ ${rivalCar.modelName}",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TagGreenText,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                    },
+                    text = {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 360.dp)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            referenceLinks.forEach { link ->
+                                TextButton(
+                                    onClick = { uriHandler.openUri(link.url) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                                ) {
+                                    Column(modifier = Modifier.fillMaxWidth()) {
+                                        Text(
+                                            text = link.label,
+                                            fontWeight = FontWeight.Bold,
+                                            color = BlueAccent
+                                        )
+                                        Text(
+                                            text = link.url,
+                                            fontSize = 11.sp,
+                                            color = TextGray
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showReferenceLinks = false }) {
+                            Text("Close", color = BlueAccent)
                         }
                     }
-
-                    Button(
-                        onClick = { onNavigateToCompareWith(car.id, rivalCar.id) },
-                        modifier = Modifier.height(38.dp),
-                        shape = RoundedCornerShape(19.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = BlueAccent,
-                            contentColor = Color.White
-                        ),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
-                    ) {
-                        Text(
-                            text = "Compare Now (2) →",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1
-                        )
-                    }
-                }
+                )
             }
         }
     }

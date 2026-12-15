@@ -12,7 +12,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,13 +20,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.example.carcompare.R
 import com.example.carcompare.data.model.UserSession
 import com.example.carcompare.data.repository.CarRepository
+import com.example.carcompare.data.repository.PriceAlertRepository
 import com.example.carcompare.ui.theme.*
 import com.example.carcompare.ui.wishlist.WishlistViewModel
 
@@ -36,26 +38,47 @@ fun HomeScreen(
     userSession: UserSession?,
     wishlistViewModel: WishlistViewModel,
     onLogout: () -> Unit,
-    onNavigateToCompare: () -> Unit,
     onNavigateToDetail: (Int) -> Unit,
-    onNavigateToWishlist: () -> Unit
+    onNavigateToWishlist: () -> Unit,
+    onNavigateToDeals: (Int) -> Unit,
+    onNavigateToDealsDirectory: () -> Unit,
+    onNavigateToAlerts: () -> Unit,
+    onNavigateToAdmin: () -> Unit
 ) {
+    val context = LocalContext.current
+    PriceAlertRepository.initialize(context)
+    val priceRevision by PriceAlertRepository.revision.collectAsState()
+    val alertCount = remember(userSession?.id, priceRevision) { userSession?.id?.let { PriceAlertRepository.unreadCount(it) } ?: 0 }
     val scrollState = rememberScrollState()
     var selectedCategory by remember { mutableStateOf("All") }
-    var comparedCarIds by remember { mutableStateOf(setOf(1, 2)) }
+    var searchQuery by remember { mutableStateOf("") }
 
-    // SHARED GLOBAL WISHLIST STATE FROM WISHLISTVIEWMODEL
+    // Load persistent wishlist for logged-in user or empty set for guest
+    LaunchedEffect(userSession?.id) {
+        wishlistViewModel.loadWishlistForUser(userSession?.id, context)
+        userSession?.let { session ->
+            if (!session.id.startsWith("guest_") && !session.isAdmin) {
+                PriceAlertRepository.migrateSingleLegacyUser(session.id)
+            }
+        }
+    }
+
     val wishlistUiState by wishlistViewModel.uiState.collectAsState()
     val wishlistCarIds = wishlistUiState.wishlistCarIds
 
     val allCars = CarRepository.sampleCars
-    val filteredCars = remember(selectedCategory) {
-        when (selectedCategory) {
+    val filteredCars = remember(selectedCategory, searchQuery, priceRevision) {
+        val categoryCars = when (selectedCategory) {
             "Reconditioned" -> allCars.filter { it.condition == "RECONDITIONED" }
             "Brand New" -> allCars.filter { it.condition == "BRAND NEW" }
             "Hybrid" -> allCars.filter { it.fuelType == "Hybrid" }
-            "< ৳35L" -> allCars.filter { it.lowestShowroomPriceBdt < 3500000.0 }
+            "< ৳35L" -> allCars.filter { PriceAlertRepository.lowestPrice(it.id, it.lowestShowroomPriceBdt) < 3500000.0 }
             else -> allCars
+        }
+        val query = searchQuery.trim()
+        if (query.isEmpty()) categoryCars else categoryCars.filter { car ->
+            listOf(car.brandName, car.modelName, car.variantName, car.fuelType, car.transmission, car.condition, car.year.toString())
+                .any { field -> field.contains(query, ignoreCase = true) }
         }
     }
 
@@ -68,7 +91,7 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(scrollState)
-                    .padding(bottom = 120.dp) // Space for bottom Compare Dock & Nav Bar
+                    .padding(bottom = 76.dp) // Space for bottom navigation bar
             ) {
                 // Top Bar (Location & Notifications & Logout)
                 Row(
@@ -109,7 +132,8 @@ fun HomeScreen(
                                 .size(40.dp)
                                 .clip(CircleShape)
                                 .background(Color.White)
-                                .border(1.dp, BorderGray, CircleShape),
+                                .border(1.dp, BorderGray, CircleShape)
+                                .clickable(onClick = onNavigateToAlerts),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -118,9 +142,30 @@ fun HomeScreen(
                                 tint = DarkHeader,
                                 modifier = Modifier.size(20.dp)
                             )
+                            if (alertCount > 0) {
+                                Surface(
+                                    modifier = Modifier.align(Alignment.TopEnd).offset(x = 1.dp, y = 1.dp),
+                                    shape = CircleShape,
+                                    color = Color(0xFFDC2626)
+                                ) {
+                                    Text(
+                                        text = if (alertCount > 99) "99+" else alertCount.toString(),
+                                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
+                                        color = Color.White,
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
                         }
 
                         Spacer(modifier = Modifier.width(8.dp))
+
+                        if (userSession?.isAdmin == true) {
+                            TextButton(onClick = onNavigateToAdmin) {
+                                Text("Admin", fontSize = 13.sp, color = BlueAccent, fontWeight = FontWeight.Bold)
+                            }
+                        }
 
                         TextButton(onClick = onLogout) {
                             Text(text = "Log Out", fontSize = 13.sp, color = BlueAccent)
@@ -137,8 +182,8 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     OutlinedTextField(
-                        value = "",
-                        onValueChange = {},
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
                         modifier = Modifier.weight(1f),
                         placeholder = { Text("Search brand, model, or trim...", fontSize = 13.sp, color = TextGray) },
                         leadingIcon = {
@@ -200,7 +245,7 @@ fun HomeScreen(
                     }
                 }
 
-                // Popular Brands Section with REAL BRAND LOGO PICTURES
+                // Popular Brands Section
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -215,7 +260,7 @@ fun HomeScreen(
                         color = DarkHeader
                     )
                     Text(
-                        text = "View all (24)",
+                        text = "View all (8)",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = BlueAccent
@@ -257,7 +302,7 @@ fun HomeScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Smart Recommendations Section
+                // Smart Recommendations Section (ALL 24 CARS AVAILABLE!)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -279,9 +324,8 @@ fun HomeScreen(
                     )
                 }
 
-                // Car Recommendation Cards List with WISHLIST HEART FEATURE
+                // Car Recommendation Cards List with WISHLIST HEART FEATURE & REAL UNIQUE CAR PHOTOS
                 filteredCars.forEach { car ->
-                    val isCompared = comparedCarIds.contains(car.id)
                     val isSavedInWishlist = wishlistCarIds.contains(car.id)
 
                     Surface(
@@ -330,9 +374,8 @@ fun HomeScreen(
 
                                     Spacer(modifier = Modifier.width(8.dp))
 
-                                    // WISHLIST HEART TOGGLE ICON BUTTON MUTATES WISHLISTVIEWMODEL
                                     IconButton(
-                                        onClick = { wishlistViewModel.toggleWishlist(car.id) },
+                                        onClick = { wishlistViewModel.toggleWishlist(car.id, context) },
                                         modifier = Modifier.size(32.dp)
                                     ) {
                                         Icon(
@@ -347,16 +390,25 @@ fun HomeScreen(
 
                             Spacer(modifier = Modifier.height(12.dp))
 
-                            // REAL CAR PHOTO RENDER
+                            // REAL UNIQUE CAR PHOTO RENDER USING COIL ASYNCIMAGE
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(140.dp)
+                                    .height(150.dp)
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(Color(0xFFF3F4F6)),
                                 contentAlignment = Alignment.Center
                             ) {
-                                if (car.drawableResId != 0) {
+                                if (car.imageUrl.isNotEmpty()) {
+                                    AsyncImage(
+                                        model = car.imageUrl,
+                                        contentDescription = car.modelName,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize(),
+                                        error = painterResource(id = if (car.drawableResId != 0) car.drawableResId else R.drawable.img_corolla_cross),
+                                        placeholder = painterResource(id = if (car.drawableResId != 0) car.drawableResId else R.drawable.img_corolla_cross)
+                                    )
+                                } else if (car.drawableResId != 0) {
                                     Image(
                                         painter = painterResource(id = car.drawableResId),
                                         contentDescription = car.modelName,
@@ -410,48 +462,24 @@ fun HomeScreen(
                                 Column {
                                     Text(text = "Starting from", fontSize = 11.sp, color = TextGray)
                                     Text(
-                                        text = "৳${String.format(java.util.Locale.US, "%,.0f", car.lowestShowroomPriceBdt)}",
+                                        text = "৳${String.format(java.util.Locale.US, "%,.0f", PriceAlertRepository.lowestPrice(car.id, car.lowestShowroomPriceBdt))}",
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = DarkHeader
                                     )
                                 }
 
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    OutlinedButton(
-                                        onClick = { onNavigateToDetail(car.id) },
-                                        shape = RoundedCornerShape(8.dp),
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                                    ) {
-                                        Text(
-                                            text = "${car.dealerCount} Deals",
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = DarkHeader
-                                        )
-                                    }
-
-                                    Button(
-                                        onClick = {
-                                            comparedCarIds = if (isCompared) {
-                                                comparedCarIds - car.id
-                                            } else {
-                                                if (comparedCarIds.size < 3) comparedCarIds + car.id else comparedCarIds
-                                            }
-                                        },
-                                        shape = RoundedCornerShape(8.dp),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = if (isCompared) BlueAccent else Color(0xFFF3F4F6),
-                                            contentColor = if (isCompared) Color.White else DarkHeader
-                                        ),
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                                    ) {
-                                        Text(
-                                            text = if (isCompared) "✓ Added" else "👥 + Compare",
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
+                                OutlinedButton(
+                                    onClick = { onNavigateToDeals(car.id) },
+                                    shape = RoundedCornerShape(8.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                ) {
+                                    Text(
+                                        text = "${com.example.carcompare.data.repository.ShowroomDealRepository.forCar(car.id).size} Deals",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = DarkHeader
+                                    )
                                 }
                             }
                         }
@@ -459,85 +487,12 @@ fun HomeScreen(
                 }
             }
 
-            // REDESIGNED SLEEK BOTTOM COMPARE TRAY & NAVIGATION BAR
+            // Persistent bottom navigation bar
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
             ) {
-                // Floating Compare Tray
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
-                    shape = RoundedCornerShape(28.dp),
-                    color = DarkHeader,
-                    shadowElevation = 10.dp
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp)
-                            .padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f, fill = false)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.CompareArrows,
-                                contentDescription = "Compare",
-                                tint = Color.White,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "Compare Tray:",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = BlueAccent
-                            ) {
-                                Text(
-                                    text = if (comparedCarIds.isNotEmpty()) "Corolla Cross + Vezel" else "Empty",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        Button(
-                            onClick = onNavigateToCompare,
-                            modifier = Modifier.height(34.dp),
-                            shape = RoundedCornerShape(17.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.White,
-                                contentColor = DarkHeader
-                            ),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
-                        ) {
-                            Text(
-                                text = "View (${comparedCarIds.size}/3) →",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1
-                            )
-                        }
-                    }
-                }
-
                 // Persistent Bottom Navigation Bar (Home | Deals | Alerts | Saved Wishlist)
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -552,8 +507,8 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         HomeNavItem(icon = Icons.Default.Home, label = "Home", isSelected = true, onClick = {})
-                        HomeNavItem(icon = Icons.Default.LocalOffer, label = "Deals", isSelected = false, onClick = {})
-                        HomeNavItem(icon = Icons.Default.Notifications, label = "Alerts", isSelected = false, onClick = {})
+                        HomeNavItem(icon = Icons.Default.LocalOffer, label = "Deals", isSelected = false, onClick = onNavigateToDealsDirectory)
+                        HomeNavItem(icon = Icons.Default.Notifications, label = if (alertCount > 0) "Alerts ($alertCount)" else "Alerts", isSelected = false, onClick = onNavigateToAlerts)
                         HomeNavItem(
                             icon = Icons.Default.Favorite,
                             label = "Saved (${wishlistCarIds.size})",

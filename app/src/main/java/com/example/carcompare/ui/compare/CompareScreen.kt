@@ -21,22 +21,31 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.carcompare.data.model.CarVariantItem
 import com.example.carcompare.data.repository.CarRepository
+import com.example.carcompare.data.repository.PriceAlertRepository
 import com.example.carcompare.ui.theme.*
 import java.util.Locale
 
 @Composable
 fun CompareScreen(
     viewModel: CompareViewModel,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onNavigateToDeals: (Int) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
     val cars = uiState.selectedCars.take(2) // STRICTLY 2 CARS
+    PriceAlertRepository.initialize(LocalContext.current)
+    val priceRevision by PriceAlertRepository.revision.collectAsState()
+    val lowestPrices = remember(cars, priceRevision) {
+        cars.associate { it.id to PriceAlertRepository.lowestPrice(it.id, it.lowestShowroomPriceBdt) }
+    }
     var swapIndex by remember { mutableStateOf<Int?>(null) }
 
     Surface(
@@ -81,37 +90,6 @@ fun CompareScreen(
                     color = DarkHeader
                 )
 
-                // Diff Only Toggle Switch
-                Surface(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable { viewModel.toggleDiffOnly() },
-                    shape = RoundedCornerShape(16.dp),
-                    color = if (uiState.isDiffOnly) Color(0xFFEFF6FF) else Color(0xFFF3F4F6),
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.dp,
-                        if (uiState.isDiffOnly) BlueAccent else BorderGray
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(
-                            checked = uiState.isDiffOnly,
-                            onCheckedChange = { viewModel.toggleDiffOnly() },
-                            modifier = Modifier.size(16.dp),
-                            colors = CheckboxDefaults.colors(checkedColor = BlueAccent)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "Diff Only",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (uiState.isDiffOnly) BlueAccent else DarkHeader
-                        )
-                    }
-                }
             }
 
             HorizontalDivider(color = BorderGray, thickness = 1.dp)
@@ -145,7 +123,16 @@ fun CompareScreen(
                                     .background(Color(0xFFF3F4F6)),
                                 contentAlignment = Alignment.Center
                             ) {
-                                if (car.drawableResId != 0) {
+                                if (car.imageUrl.isNotEmpty()) {
+                                    AsyncImage(
+                                        model = car.imageUrl,
+                                        contentDescription = car.modelName,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize(),
+                                        error = painterResource(id = if (car.drawableResId != 0) car.drawableResId else com.example.carcompare.R.drawable.img_corolla_cross),
+                                        placeholder = painterResource(id = if (car.drawableResId != 0) car.drawableResId else com.example.carcompare.R.drawable.img_corolla_cross)
+                                    )
+                                } else if (car.drawableResId != 0) {
                                     Image(
                                         painter = painterResource(id = car.drawableResId),
                                         contentDescription = car.modelName,
@@ -193,7 +180,7 @@ fun CompareScreen(
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "৳${String.format(Locale.US, "%.1f", car.lowestShowroomPriceBdt / 100000.0)}L",
+                                text = "৳${String.format(Locale.US, "%.1f", lowestPrices[car.id]!! / 100000.0)}L",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = BlueAccent
@@ -205,25 +192,19 @@ fun CompareScreen(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // Comparison Matrix Sections
-                val allFeatureKeys = listOf(
-                    "Panoramic Sunroof", "Glass Roof", "360 Degree Camera", "ADAS Safety Sense",
-                    "Leather Upholstery", "Power Tailgate", "Wireless Charger", "Apple CarPlay / Android Auto",
-                    "Dual-Zone Climate Control", "LED Projector Headlights", "Alloy Wheels"
-                )
+                val allFeatureKeys = cars.flatMap { it.features.keys }.distinct()
 
                 // 1. Pricing & Availability Section
                 SpecSectionHeader("Pricing & Availability")
                 CompareSpecRow(
                     label = "Lowest Price",
                     cars = cars,
-                    isDiffOnly = uiState.isDiffOnly,
-                    getValue = { "৳${String.format(Locale.US, "%.1f", it.lowestShowroomPriceBdt / 100000.0)} Lakh" }
+                    getValue = { "৳${String.format(Locale.US, "%.1f", lowestPrices[it.id]!! / 100000.0)} Lakh" }
                 )
                 CompareSpecRow(
                     label = "Showroom Units",
                     cars = cars,
-                    isDiffOnly = uiState.isDiffOnly,
-                    getValue = { "${it.dealerCount} Showroom Units" }
+                    getValue = { "${com.example.carcompare.data.repository.ShowroomDealRepository.forCar(it.id).size} Showroom Units" }
                 )
 
                 // 2. Powertrain & Economy Section
@@ -231,19 +212,16 @@ fun CompareScreen(
                 CompareSpecRow(
                     label = "Displacement",
                     cars = cars,
-                    isDiffOnly = uiState.isDiffOnly,
                     getValue = { if (it.engineCc > 0) "${it.engineCc} cc" else "Electric (0 cc)" }
                 )
                 CompareSpecRow(
                     label = "Power Output",
                     cars = cars,
-                    isDiffOnly = uiState.isDiffOnly,
                     getValue = { "${it.horsepowerPs.toInt()} PS ${it.fuelType}" }
                 )
                 CompareSpecRow(
                     label = "Fuel Economy (Mileage)",
                     cars = cars,
-                    isDiffOnly = uiState.isDiffOnly,
                     getValue = { if (it.mileageKmpl > 0) "${it.mileageKmpl} km/L" else "420 km EV Range" }
                 )
 
@@ -252,13 +230,11 @@ fun CompareScreen(
                 CompareSpecRow(
                     label = "Boot Space",
                     cars = cars,
-                    isDiffOnly = uiState.isDiffOnly,
                     getValue = { "${it.bootSpaceL} Liters" }
                 )
                 CompareSpecRow(
                     label = "Ground Clearance",
                     cars = cars,
-                    isDiffOnly = uiState.isDiffOnly,
                     getValue = { "${it.groundClearanceMm} mm" }
                 )
 
@@ -267,17 +243,12 @@ fun CompareScreen(
                 CompareSpecRow(
                     label = "Airbags Count",
                     cars = cars,
-                    isDiffOnly = uiState.isDiffOnly,
                     getValue = { "${it.airbagsCount} Airbags" }
                 )
 
                 // Render Feature Rows with ✅ / ❌ Logic
                 allFeatureKeys.forEach { featureKey ->
-                    val featureValues = cars.map { it.features[featureKey] }
-                    val isIdentical = featureValues.distinct().size == 1
-
-                    if (!uiState.isDiffOnly || !isIdentical) {
-                        Surface(
+                    Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 2.dp),
@@ -297,8 +268,8 @@ fun CompareScreen(
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     cars.forEach { car ->
-                                        val hasFeature = car.features.containsKey(featureKey)
                                         val featureVal = car.features[featureKey] ?: "Not Available"
+                                        val hasFeature = isFeatureAvailable(featureVal)
 
                                         Row(
                                             modifier = Modifier.weight(1f),
@@ -315,7 +286,7 @@ fun CompareScreen(
                                             } else {
                                                 Text(text = "❌ ", fontSize = 12.sp)
                                                 Text(
-                                                    text = "Not Available",
+                                                    text = featureVal,
                                                     fontSize = 12.sp,
                                                     fontWeight = FontWeight.Normal,
                                                     color = Color(0xFFDC2626)
@@ -325,7 +296,6 @@ fun CompareScreen(
                                     }
                                 }
                             }
-                        }
                     }
                 }
 
@@ -389,7 +359,7 @@ fun CompareScreen(
                 ) {
                     cars.forEach { car ->
                         Button(
-                            onClick = { /* No-op as requested */ },
+                            onClick = { onNavigateToDeals(car.id) },
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp),
@@ -397,7 +367,7 @@ fun CompareScreen(
                             colors = ButtonDefaults.buttonColors(containerColor = DarkHeader)
                         ) {
                             Text(
-                                text = "Show ${car.dealerCount} Deals",
+                                text = "Show ${com.example.carcompare.data.repository.ShowroomDealRepository.forCar(car.id).size} Deals",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White,
@@ -426,11 +396,15 @@ fun CompareScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(max = 480.dp)
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    CarRepository.sampleCars.forEach { car ->
+                    CarRepository.sampleCars
+                        .filter { candidate -> candidate.id == cars.getOrNull(index)?.id || cars.indices.none { it != index && cars[it].id == candidate.id } }
+                        .forEach { car ->
                         val isCurrentCar = cars.getOrNull(index)?.id == car.id
+                        val candidatePrice = PriceAlertRepository.lowestPrice(car.id, car.lowestShowroomPriceBdt)
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -458,7 +432,7 @@ fun CompareScreen(
                                         color = DarkHeader
                                     )
                                     Text(
-                                        text = "৳${String.format(Locale.US, "%.1f", car.lowestShowroomPriceBdt / 100000.0)}L • ${car.fuelType}",
+                                        text = "৳${String.format(Locale.US, "%.1f", candidatePrice / 100000.0)}L • ${car.fuelType}",
                                         fontSize = 11.sp,
                                         color = TextGray
                                     )
@@ -484,6 +458,13 @@ fun CompareScreen(
     }
 }
 
+private fun isFeatureAvailable(value: String): Boolean {
+    val normalized = value.trim()
+    return !normalized.startsWith("Not Available", ignoreCase = true) &&
+        !normalized.startsWith("N/A", ignoreCase = true) &&
+        !normalized.startsWith("Unavailable", ignoreCase = true)
+}
+
 @Composable
 private fun SpecSectionHeader(title: String) {
     Text(
@@ -499,14 +480,9 @@ private fun SpecSectionHeader(title: String) {
 private fun CompareSpecRow(
     label: String,
     cars: List<CarVariantItem>,
-    isDiffOnly: Boolean,
     getValue: (CarVariantItem) -> String
 ) {
-    val values = cars.map { getValue(it) }
-    val isIdentical = values.distinct().size == 1
-
-    if (!isDiffOnly || !isIdentical) {
-        Surface(
+    Surface(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 2.dp),
@@ -536,6 +512,5 @@ private fun CompareSpecRow(
                     }
                 }
             }
-        }
     }
 }

@@ -28,5 +28,7 @@ data class CarVariantItem(
     val rearImageUrl: String = "",
     val brandLogoUrl: String = "",
     val drawableResId: Int = 0,
+    val interiorDrawableResId: Int = 0,
+    val rearDrawableResId: Int = 0,
     val brandLogoResId: Int = 0
 )

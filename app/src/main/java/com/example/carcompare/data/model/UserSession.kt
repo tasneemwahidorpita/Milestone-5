@@ -7,7 +7,8 @@ data class UserSession(
     val phone: String = "",
     val authType: AuthType,
     val quickInterests: List<String> = emptyList(),
-    val isAuthenticated: Boolean = false
+    val isAuthenticated: Boolean = false,
+    val isAdmin: Boolean = false
 )
 
 enum class AuthType {

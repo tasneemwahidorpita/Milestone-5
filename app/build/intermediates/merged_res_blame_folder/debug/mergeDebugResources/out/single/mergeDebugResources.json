@@ -1,42 +1,290 @@
 [
     {
-        "merged": "com.example.carcompare.app-debug-59:/drawable_ic_logo_toyota.png.flat",
-        "source": "com.example.carcompare.app-main-61:/drawable/ic_logo_toyota.png"
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_1.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_1.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_4_rear.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_4_rear.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_ic_logo_byd.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/ic_logo_byd.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_11.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_11.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_vezel_ehev.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_vezel_ehev.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_10_interior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_10_interior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_18.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_18.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_13_rear.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_13_rear.png"
     },
     {
         "merged": "com.example.carcompare.app-debug-59:/drawable_ic_logo_mitsubishi.png.flat",
         "source": "com.example.carcompare.app-main-61:/drawable/ic_logo_mitsubishi.png"
     },
     {
-        "merged": "com.example.carcompare.app-debug-59:/drawable_ic_logo_nissan.png.flat",
-        "source": "com.example.carcompare.app-main-61:/drawable/ic_logo_nissan.png"
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_24_exterior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_24_exterior.png"
     },
     {
-        "merged": "com.example.carcompare.app-debug-59:/drawable_img_xtrail_hybrid.png.flat",
-        "source": "com.example.carcompare.app-main-61:/drawable/img_xtrail_hybrid.png"
-    },
-    {
-        "merged": "com.example.carcompare.app-debug-59:/drawable_img_corolla_cross.png.flat",
-        "source": "com.example.carcompare.app-main-61:/drawable/img_corolla_cross.png"
-    },
-    {
-        "merged": "com.example.carcompare.app-debug-59:/drawable_img_byd_atto3.png.flat",
-        "source": "com.example.carcompare.app-main-61:/drawable/img_byd_atto3.png"
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_2_interior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_2_interior.png"
     },
     {
         "merged": "com.example.carcompare.app-debug-59:/drawable_ic_logo_hyundai.png.flat",
         "source": "com.example.carcompare.app-main-61:/drawable/ic_logo_hyundai.png"
     },
     {
-        "merged": "com.example.carcompare.app-debug-59:/drawable_ic_logo_honda.png.flat",
-        "source": "com.example.carcompare.app-main-61:/drawable/ic_logo_honda.png"
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_18_interior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_18_interior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_6_rear.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_6_rear.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_14.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_14.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_5.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_5.png"
     },
     {
         "merged": "com.example.carcompare.app-debug-59:/drawable_img_axio_hybrid.png.flat",
         "source": "com.example.carcompare.app-main-61:/drawable/img_axio_hybrid.png"
     },
     {
-        "merged": "com.example.carcompare.app-debug-59:/drawable_img_vezel_ehev.png.flat",
-        "source": "com.example.carcompare.app-main-61:/drawable/img_vezel_ehev.png"
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_22.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_22.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_8.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_8.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_22_rear.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_22_rear.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_ic_logo_kia.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/ic_logo_kia.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_4_exterior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_4_exterior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_10.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_10.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_24_interior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_24_interior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_23.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_23.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_22_interior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_22_interior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_2_exterior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_2_exterior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_19_rear.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_19_rear.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_5_exterior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_5_exterior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_1_exterior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_1_exterior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_ic_logo_chery.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/ic_logo_chery.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_23_rear.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_23_rear.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_21_interior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_21_interior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_17.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_17.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_7.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_7.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_10_rear.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_10_rear.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_ic_logo_toyota.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/ic_logo_toyota.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_corolla_cross.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_corolla_cross.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_ic_logo_mg.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/ic_logo_mg.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_5_rear.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_5_rear.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_4.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_4.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_24_rear.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_24_rear.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_24.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_24.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_ic_logo_nissan.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/ic_logo_nissan.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_13.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_13.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_1_interior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_1_interior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_3_interior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_3_interior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_xtrail_hybrid.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_xtrail_hybrid.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_17_interior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_17_interior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_20.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_20.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_23_exterior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_23_exterior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_3_rear.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_3_rear.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_3.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_3.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_16.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_16.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_17_exterior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_17_exterior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_19.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_19.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_byd_atto3.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_byd_atto3.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_2.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_2.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_19_interior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_19_interior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_12.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_12.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_22_exterior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_22_exterior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_4_interior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_4_interior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_8_interior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_8_interior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_12_exterior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_12_exterior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_6.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_6.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_13_exterior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_13_exterior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_21.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_21.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_ic_logo_honda.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/ic_logo_honda.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_16_exterior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_16_exterior.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_9.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_9.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_15.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_15.png"
+    },
+    {
+        "merged": "com.example.carcompare.app-debug-59:/drawable_img_car_19_exterior.png.flat",
+        "source": "com.example.carcompare.app-main-61:/drawable/img_car_19_exterior.png"
     }
 ]

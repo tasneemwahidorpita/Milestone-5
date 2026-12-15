@@ -16,6 +16,7 @@ import java.util.Locale
 
 data class AuthUiState(
     val isSignUpMode: Boolean = true,
+    val isAdminLoginMode: Boolean = false,
     val fullName: String = "Tanvir Ahmed",
     val email: String = "tanvir.ahmed@example.com",
     val phonePrefix: String = "+880",
@@ -34,7 +35,11 @@ class AuthViewModel : ViewModel() {
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
     fun toggleAuthMode(isSignUp: Boolean) {
-        _uiState.update { it.copy(isSignUpMode = isSignUp, errorMessage = null) }
+        _uiState.update { it.copy(isSignUpMode = isSignUp, isAdminLoginMode = false, errorMessage = null) }
+    }
+
+    fun toggleAdminLogin() {
+        _uiState.update { it.copy(isSignUpMode = false, isAdminLoginMode = !it.isAdminLoginMode, errorMessage = null) }
     }
 
     fun onFullNameChange(name: String) {
@@ -71,6 +76,26 @@ class AuthViewModel : ViewModel() {
 
     fun submitEmailPasswordAuth() {
         val state = _uiState.value
+        if (state.isAdminLoginMode) {
+            if (state.fullName.trim().equals("Orpita", ignoreCase = true) && state.password == "4504") {
+                _uiState.update {
+                    it.copy(
+                        userSession = UserSession(
+                            id = "admin_orpita",
+                            fullName = "Orpita",
+                            email = "orpita@admin.local",
+                            authType = AuthType.EMAIL_PASSWORD,
+                            isAuthenticated = true,
+                            isAdmin = true
+                        ),
+                        errorMessage = null
+                    )
+                }
+            } else {
+                _uiState.update { it.copy(errorMessage = "Invalid admin name or password") }
+            }
+            return
+        }
         val email = state.email.trim()
         val password = state.password.trim()
 
@@ -105,7 +130,7 @@ class AuthViewModel : ViewModel() {
             )
 
             val session = result.getOrNull() ?: UserSession(
-                id = "usr_${System.currentTimeMillis()}",
+                id = UserRepository.stableUserId(email),
                 fullName = name,
                 email = email,
                 phone = fullPhone,
@@ -134,7 +159,7 @@ class AuthViewModel : ViewModel() {
             )
 
             val googleUser = result.getOrNull() ?: UserSession(
-                id = "google_usr_${System.currentTimeMillis()}",
+                id = UserRepository.stableUserId(currentEmail),
                 fullName = name,
                 email = currentEmail,
                 phone = fullPhone,

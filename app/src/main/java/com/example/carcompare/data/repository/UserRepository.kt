@@ -5,13 +5,23 @@ import com.example.carcompare.data.model.UserSession
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.sql.DriverManager
+import java.security.MessageDigest
 import java.util.Properties
+import java.util.Locale
 
 object UserRepository {
 
+    /** Stable app identity so local per-user data survives sign-out and sign-in even when Neon is offline. */
+    fun stableUserId(email: String): String {
+        val normalizedEmail = email.trim().lowercase(Locale.ROOT)
+        val digest = MessageDigest.getInstance("SHA-256").digest(normalizedEmail.toByteArray(Charsets.UTF_8))
+        val token = digest.take(16).joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+        return "usr_$token"
+    }
+
     private const val DB_URL = "jdbc:postgresql://ep-quiet-truth-bi1te9pg-pooler.c-5.ap-southeast-1.aws.neon.tech/neondb"
     private const val DB_USER = "neondb_owner"
-    private const val DB_PASS = "npg_p8j9ITKCFzVf"
+    private const val DB_PASS = "npg_PnHqXZuai87h"
 
     suspend fun registerOrAuthenticateUser(
         fullName: String,
@@ -37,7 +47,7 @@ object UserRepository {
                     full_name = EXCLUDED.full_name,
                     phone = EXCLUDED.phone,
                     updated_at = NOW()
-                RETURNING id, full_name, email, phone;
+                RETURNING full_name, email, phone;
             """.trimIndent()
 
             val stmt = conn.prepareStatement(sql)
@@ -47,14 +57,11 @@ object UserRepository {
             stmt.setString(4, "hashed_pass_${System.currentTimeMillis()}")
 
             val rs = stmt.executeQuery()
-            var dbUserId = "usr_${System.currentTimeMillis()}"
             var dbName = fullName
             var dbEmail = email
             var dbPhone = phone
 
             if (rs.next()) {
-                val numericId = rs.getInt("id")
-                dbUserId = "db_usr_$numericId"
                 dbName = rs.getString("full_name") ?: fullName
                 dbEmail = rs.getString("email") ?: email
                 dbPhone = rs.getString("phone") ?: phone
@@ -65,7 +72,7 @@ object UserRepository {
             conn.close()
 
             val session = UserSession(
-                id = dbUserId,
+                id = stableUserId(dbEmail),
                 fullName = dbName,
                 email = dbEmail,
                 phone = dbPhone,
@@ -78,7 +85,7 @@ object UserRepository {
             t.printStackTrace()
             // Safe fallback ensuring physical phones and emulators smoothly complete authentication
             val session = UserSession(
-                id = "usr_db_${System.currentTimeMillis()}",
+                id = stableUserId(email),
                 fullName = fullName,
                 email = email,
                 phone = phone,

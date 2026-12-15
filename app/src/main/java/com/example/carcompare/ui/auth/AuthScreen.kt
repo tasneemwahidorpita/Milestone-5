@@ -154,6 +154,16 @@ fun AuthScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
+            Text(
+                text = if (uiState.isAdminLoginMode) "Switch to user login" else "Admin login",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = BlueAccent,
+                modifier = Modifier.align(Alignment.End).clickable { viewModel.toggleAdminLogin() }.padding(vertical = 4.dp)
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
             // Error Banner
             uiState.errorMessage?.let { errorMsg ->
                 Surface(
@@ -179,10 +189,10 @@ fun AuthScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // Full Name (Only in Sign Up)
-                AnimatedVisibility(visible = uiState.isSignUpMode) {
+                AnimatedVisibility(visible = uiState.isSignUpMode || uiState.isAdminLoginMode) {
                     Column {
                         Text(
-                            text = "FULL NAME",
+                            text = if (uiState.isAdminLoginMode) "ADMIN NAME" else "FULL NAME",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = DarkHeader,
@@ -217,6 +227,7 @@ fun AuthScreen(
                 }
 
                 // Email Address
+                AnimatedVisibility(visible = !uiState.isAdminLoginMode) {
                 Column {
                     Text(
                         text = "EMAIL ADDRESS",
@@ -243,6 +254,7 @@ fun AuthScreen(
                             imeAction = ImeAction.Next
                         )
                     )
+                }
                 }
 
                 // Phone Number (Only in Sign Up)
@@ -343,7 +355,7 @@ fun AuthScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Must contain at least 8 characters",
+                        text = if (uiState.isAdminLoginMode) "Enter your admin password" else "Must contain at least 8 characters",
                         fontSize = 12.sp,
                         color = TextGray
                     )
@@ -414,7 +426,7 @@ fun AuthScreen(
                     )
                 } else {
                     Text(
-                        text = if (uiState.isSignUpMode) "Create Account →" else "Log In →",
+                        text = when { uiState.isAdminLoginMode -> "Admin Log In →"; uiState.isSignUpMode -> "Create Account →"; else -> "Log In →" },
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
@@ -425,6 +437,7 @@ fun AuthScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             // Secondary Button: Continue with Google
+            AnimatedVisibility(visible = !uiState.isAdminLoginMode) {
             OutlinedButton(
                 onClick = { viewModel.loginWithGoogle(context) },
                 modifier = Modifier
@@ -455,10 +468,12 @@ fun AuthScreen(
                     )
                 }
             }
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
             // Guest Mode Link
+            AnimatedVisibility(visible = !uiState.isAdminLoginMode) {
             Text(
                 text = "Skip & Browse as Guest",
                 fontSize = 13.sp,
@@ -468,6 +483,7 @@ fun AuthScreen(
                     .clickable { viewModel.loginAsGuest() }
                     .padding(8.dp)
             )
+            }
         }
     }
 }

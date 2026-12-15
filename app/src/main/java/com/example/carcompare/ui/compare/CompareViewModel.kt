@@ -13,7 +13,6 @@ data class CompareUiState(
         CarRepository.sampleCars[0], // Corolla Cross
         CarRepository.sampleCars[1]  // Vezel e:HEV
     ),
-    val isDiffOnly: Boolean = false,
     val expandedReviewCarId: Int? = null
 )
 
@@ -38,6 +37,11 @@ class CompareViewModel : ViewModel() {
         }
     }
 
+    fun setupComparisonForCars(carIds: List<Int>) {
+        val cars = carIds.distinct().mapNotNull { CarRepository.getCarById(it) }
+        if (cars.size >= 2) _uiState.update { it.copy(selectedCars = cars) }
+    }
+
     fun swapCarAt(index: Int, newCar: CarVariantItem) {
         _uiState.update { state ->
             val current = state.selectedCars.toMutableList()
@@ -46,10 +50,6 @@ class CompareViewModel : ViewModel() {
             }
             state.copy(selectedCars = current)
         }
-    }
-
-    fun toggleDiffOnly() {
-        _uiState.update { it.copy(isDiffOnly = !it.isDiffOnly) }
     }
 
     fun toggleReviewExpand(carId: Int) {
