@@ -1,0 +1,74 @@
+============================================================
+           AI USAGE DECLARATION
+============================================================
+
+
+Name: Tasneem Wahid Orpita
+Student ID: 23201542
+Assignment: Milestone 5
+Date: 15/12/2026
+
+
+------------------------------------------------------------
+1. AI TOOLS USED (check all that apply)
+------------------------------------------------------------
+[ ] None
+[ ] ChatGPT
+[ ] GitHub Copilot
+[✓] Google Gemini
+[✓] Claude
+[ ] Cursor
+[ ] Other: ________________
+
+
+------------------------------------------------------------
+2. PURPOSE OF AI USE (check all that apply)
+------------------------------------------------------------
+[✓] Learning/understanding concepts
+[✓] Debugging my code
+[✓] Generating code snippets
+[✓] Writing text content
+[✓] Design/styling ideas
+[ ] Image generation
+[ ] Other: ________________
+
+
+------------------------------------------------------------
+3. DESCRIPTION OF AI USE
+------------------------------------------------------------
+Briefly describe what you used AI for and how:
+
+
+AI helped me with the design of the layout and also the structure of the app. It also helped me implementing my features, generating text content for cars.
+
+
+
+
+------------------------------------------------------------
+4. AI-ASSISTED SECTIONS
+------------------------------------------------------------
+List specific files/sections where AI helped significantly:
+
+
+File: CarModels.kt                       Section: _________________
+File: CarRepository.kt                   Section: _________________
+File: CompareScreen.kt                   Section: _________________
+
+
+------------------------------------------------------------
+5. DECLARATION
+------------------------------------------------------------
+I declare that:
+- This disclosure is complete and accurate
+- I understand all code in my submission
+- I can explain and modify my work if asked
+- I take full responsibility for my submission
+
+
+Signature: Orpita
+Date: 15/12/2026
+
+
+============================================================
+Save as: docs/AI_Declaration.txt
+============================================================
